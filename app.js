@@ -380,7 +380,7 @@ function unitCard(u){
       <div class="uc-k">${esc([u.plot ? 'участок ' + m2(u.plot) : '', u.pool ? 'бассейн ' + m2(u.pool) : ''].filter(Boolean).join(' · '))}</div>
       <div class="uc-s">${[m2(area(u)), u.roof ? 'крыша ' + m2(u.roof) : '', u.garage ? 'гараж ' + m2(u.garage) : ''].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="uc-f"><div class="pr">${u.price ? money(u.price) : 'Цена по запросу'}${u.unf ? `<small>без мебели ${money(u.unf)}</small>` : ''}</div>
-      ${u.st === 'a' && u.price ? `<button class="btn sm ${on ? 'on' : 'line'}" data-act="add" data-key="${u.key}">${on ? ic('check') + 'В КП' : ic('plus') + 'В КП'}</button>` : u.st === 'a' ? `<a class="btn sm line" href="#/u/${u.pid}/${encodeURIComponent(u.id)}">${ic('calc')} Расчёт</a>` : ''}</div>
+      ${u.st === 'a' && u.price ? `<button class="btn sm ${on ? 'on' : 'line'}" data-act="add" data-key="${u.key}">${on ? ic('check') + 'В КП' : ic('plus') + 'КП'}</button>` : u.st === 'a' ? `<a class="btn sm line" href="#/u/${u.pid}/${encodeURIComponent(u.id)}">${ic('calc')} Расчёт</a>` : ''}</div>
     </div></article>`;
 }
 function filtered(){
@@ -812,7 +812,7 @@ async function adminLoad(){
   if (route().v === 'admin') render();
 }
 function adminView(){
-  const top = `<header class="adm-top"><div class="wrap">${brandHtml(true)}<b class="adm-title">Админка</b>${ADM.data ? `<nav>${[['agents', 'Агенты'], ['offers', 'КП'], ['units', 'Виллы и цены'], ['stats', 'Статистика']].map(([k, n]) => `<button aria-pressed="${ADM.tab === k}" data-act="atab" data-k="${k}">${n}</button>`).join('')}</nav><div class="adm-r">${langHtml('dk')}<button class="btn sm ghost-w" data-act="aload">Обновить</button><button class="btn sm ghost-w" data-act="aout">Выйти</button></div>` : `<div class="adm-r">${langHtml('dk')}<a class="btn sm ghost-w" href="#/">На сайт</a></div>`}</div></header>`;
+  const top = `<header class="adm-top"><div class="wrap">${brandHtml(true)}<b class="adm-title">Админка</b>${ADM.data ? `<nav>${[['agents', 'Агенты'], ['offers', 'Все КП'], ['units', 'Виллы и цены'], ['stats', 'Статистика']].map(([k, n]) => `<button aria-pressed="${ADM.tab === k}" data-act="atab" data-k="${k}">${n}</button>`).join('')}</nav><div class="adm-r">${langHtml('dk')}<button class="btn sm ghost-w" data-act="aload">Обновить</button><button class="btn sm ghost-w" data-act="aout">Выйти</button></div>` : `<div class="adm-r">${langHtml('dk')}<a class="btn sm ghost-w" href="#/">На сайт</a></div>`}</div></header>`;
   if (!D.api) return top + `<main class="wrap adm"><section class="card adm-login"><h3>Админка готовится</h3><p>Админка откроется, как только будет подключена база агентов.</p></section></main>`;
   if (!ADM.data) return top + `<main class="wrap adm"><form class="card adm-login" id="admf"><div class="eyebrow dk" data-notr>Boğaz Vista · Özduran Investments</div><h3>Вход администратора</h3><label class="fl"><span>Пароль менеджера</span><span class="pw"><input name="key" type="password" autocomplete="current-password" value="${esc(ADM.key)}" required><button type="button" class="eyeb" data-act="eyepass" aria-label="Показать пароль">${ic('eye')}</button></span></label><div class="err">${esc(ADM.err)}</div><button class="btn gold wide"${ADM.busy ? ' disabled' : ''}>${ADM.busy ? 'Проверяю…' : 'Войти'}</button></form></main>`;
   const d = ADM.data, ag = d.agents || [], of = d.offers || [], wk = Date.now() - 7 * 864e5;
@@ -864,7 +864,7 @@ async function adminAct(a, t){
   const ag = ((ADM.data && ADM.data.agents) || []).find(x => x.id === t.dataset.id);
   if (a === 'areset' && ag) {showDlg(`<form class="wad" id="resetf" data-id="${esc(ag.id)}"><h3>Новый пароль</h3><p><b data-notr>${esc(ag.fn + ' ' + ag.ln)}, ${esc(ag.phone)}</b><br>Сообщите агенту новый пароль — он сможет поменять данные в профиле.</p><label class="fl"><span>Новый пароль (минимум 6 символов)</span><input name="np" minlength="6" required value="${Math.random().toString(36).slice(2, 10)}"></label><div class="err" id="reseterr"></div><div class="wad-a"><button class="btn gold">Сохранить пароль</button></div></form>`); return}
   if (a === 'ablock' && ag) {const r = await api('block', {admin:ADM.key, id:ag.id, blocked:t.dataset.b === '1'}); toast(r && r.ok ? (t.dataset.b === '1' ? 'Агент заблокирован' : 'Агент разблокирован') : errText(r)); adminLoad(); return}
-  if (a === 'adel' && ag) {if (!t.classList.contains('sure')) {t.classList.add('sure'); toast('Нажмите ещё раз, чтобы удалить агента ' + ag.fn); setTimeout(() => t.classList.remove('sure'), 3000); return} const r = await api('deleteAgent', {admin:ADM.key, id:ag.id}); toast(r && r.ok ? 'Агент удалён' : errText(r)); adminLoad(); return}
+  if (a === 'adel' && ag) {if (!t.classList.contains('sure')) {t.classList.add('sure'); toast('Нажмите ещё раз, чтобы удалить агента: ' + (ag.fn + ' ' + (ag.ln || '')).trim()); setTimeout(() => t.classList.remove('sure'), 3000); return} const r = await api('deleteAgent', {admin:ADM.key, id:ag.id}); toast(r && r.ok ? 'Агент удалён' : errText(r)); adminLoad(); return}
 }
 
 /* ---------- router ---------- */
@@ -939,7 +939,7 @@ document.addEventListener('click', async e => {
   if (a === 'sharewa') {if (!(await shareWa())) {await download(WAFILE); toast('Не удалось открыть «Поделиться» — PDF скачан, прикрепите его в WhatsApp')} return}
   if (a === 'eyepass') {const i = t.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return}
   if (a === 'copywa') {try {await navigator.clipboard.writeText(waText()); toast('Текст скопирован')} catch (x) {toast('Не удалось скопировать — выделите текст вручную')} return}
-  if (a === 'del') {if (t.classList.contains('sure')) api('deleteOffer', {id:t.dataset.id, phone:ME.phone, token:ME.token}); if (!t.classList.contains('sure')) {t.classList.add('sure'); t.title = 'Нажмите ещё раз, чтобы удалить'; toast('Нажмите ещё раз, чтобы удалить КП'); setTimeout(() => t.classList.remove('sure'), 3000); return} OFFERS = OFFERS.filter(x => x.id !== t.dataset.id); saveOffers(); render(); return}
+  if (a === 'del') {if (t.classList.contains('sure')) api('deleteOffer', {id:t.dataset.id, phone:ME.phone, token:ME.token}); if (!t.classList.contains('sure')) {t.classList.add('sure'); t.title = window.CCI18N ? CCI18N.tr('Нажмите ещё раз, чтобы удалить') : 'Нажмите ещё раз, чтобы удалить'; toast('Нажмите ещё раз, чтобы удалить КП'); setTimeout(() => t.classList.remove('sure'), 3000); return} OFFERS = OFFERS.filter(x => x.id !== t.dataset.id); saveOffers(); render(); return}
   if (a === 'flt') {F = {...F, p:t.dataset.p, ph:t.dataset.ph || 'all', t:t.dataset.t || 'all', r:'all', st:'a', max:0, q:''}; SHOWN = 48; store.set('bv-filter', F); if (location.hash === '#/units') {render(); window.scrollTo(0, 0)} return}
   if (a === 'rmlogo') {saveProfile({logo:''}); render(); return}
 });

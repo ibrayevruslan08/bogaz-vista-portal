@@ -1760,4 +1760,8 @@ window.CCD = [
 ["виллы в предложении", "villas in the offer", "teklifteki villalar", "wille w ofercie", "Villen im Angebot"],
 ["расположение виллы", "location of the villa", "villanın konumu", "położenie willi", "Lage der Villa"],
 ["Boğaz Vista, Боаз, Искеле", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele"],
+["Агентов пока нет.", "No agents yet.", "Henüz danışman yok.", "Nie ma jeszcze agentów.", "Noch keine Makler."],
+["КП пока нет.", "No offers yet.", "Henüz teklif yok.", "Nie ma jeszcze ofert.", "Noch keine Angebote."],
+["Пока никто не зарегистрировался.", "No one has signed up yet.", "Henüz kimse kayıt olmadı.", "Nikt się jeszcze nie zarejestrował.", "Bisher hat sich niemand registriert."],
+["Все КП", "All offers", "Tüm teklifler", "Wszystkie oferty", "Alle Angebote"],
 ];
