@@ -127,7 +127,7 @@ function planSummary(s){
   if (!s.inst.length) return 'Полная оплата: ' + money(s.total);
   return 'Первый взнос ' + money(s.downTotal) + ' (' + Math.round(s.downTotal / s.total * 100) + '%' + (s.downN > 1 ? ', ' + s.downN + ' частями помесячно' : '') + '), затем ' + s.inst.length + ' ' + plural(s.inst.length, 'платёж', 'платежа', 'платежей') + ' ' + everyName(s.every) + '';
 }
-/* buyer's extra costs: computed from the unit price; title deed 3% for the buyer's first property in North Cyprus, 6% otherwise; lawyer from £2 000 */
+/* buyer's extra costs: computed from the unit price; title deed 4% for a foreign buyer's first property, 5.5% for a second (Land Registry rate until 05.01.2027); lawyer from £2 000 */
 const EXO = () => ({first:OFFER && OFFER.tfirst !== false, lawyer:OFFER && OFFER.lawyer != null && OFFER.lawyer !== '' ? num(OFFER.lawyer) : 2000});
 function extrasFor(pid, price, tid, opt){
   const o = opt || EXO();
@@ -140,11 +140,11 @@ const extrasTotal = ex => ex.reduce((a, e) => a + e.amt, 0);
 function extrasHtml(price, pid, tid, opts){
   const ex = extrasFor(pid, price, tid), tot = extrasTotal(ex), o = EXO();
   return `<section class="exbox${opts && opts.compact ? ' compact' : ''}"><div class="ex-h"><div><span class="eyebrow dk">Расходы покупателя сверх цены</span><h3>≈ ${money(tot)}</h3><small>${price ? 'Это ' + (tot / price * 100).toFixed(1).replace('.', ',') + '% от цены ' + money(price) : ''}</small></div>
-    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${o.first}" data-v="1">Первая недвижимость в ТРСК · 3%</button><button aria-pressed="${!o.first}" data-v="0">Не первая · 6%</button></div>
+    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${o.first}" data-v="1">Первая недвижимость в ТРСК · 4%</button><button aria-pressed="${!o.first}" data-v="0">Не первая · 5,5%</button></div>
     <label class="fl sm"><span>Юрист, £</span><input type="number" min="0" step="100" data-ex="lawyer" value="${o.lawyer}"></label></div></div>
   <div class="ex-rows">${ex.map(e => `<div class="ex-r"><div><b>${esc(e.n)}</b><small>${esc(e.when)}</small></div><em>${e.pct ? PC(e.pct) : 'от ' + money(2000)}</em><strong>${money(e.amt)}</strong></div>`).join('')}</div>
   <div class="ex-t"><span>Цена виллы + расходы</span><b>${money(price + tot)}</b></div>
-  <p class="muted">Ориентировочный расчёт от цены по договору. Переоформление титула: 3% при первой покупке недвижимости в Северном Кипре (льгота один раз), иначе 6%. Точные суммы подтверждает юрист покупателя.</p></section>`;
+  <p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section>`;
 }
 
 /* ---------- auth & storage ---------- */
@@ -661,10 +661,10 @@ function kpExtras(o){
   const rows = o.items.map(it => {const u = UK[it.key], net = schedule(it.price, it.plan).net, ex = extrasFor(u.pid, net, u.t); return {u, net, ex, tot:extrasTotal(ex)}});
   const all = rows.reduce((a, r) => a + r.tot, 0), first = rows[0].ex;
   return `<section class="card"><section class="exbox"><div class="ex-h"><div><span class="eyebrow dk">Расходы покупателя сверх цены</span><h3>≈ ${money(all)}</h3><small>по всем объектам КП</small></div>
-    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${EXO().first}" data-v="1">Первая недвижимость в ТРСК · 3%</button><button aria-pressed="${!EXO().first}" data-v="0">Не первая · 6%</button></div>
+    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${EXO().first}" data-v="1">Первая недвижимость в ТРСК · 4%</button><button aria-pressed="${!EXO().first}" data-v="0">Не первая · 5,5%</button></div>
     <label class="fl sm"><span>Юрист за объект, £</span><input type="number" min="0" step="100" data-ex="lawyer" value="${EXO().lawyer}"></label></div></div>
     <div class="scroll"><table class="ut ex-tab"><thead><tr><th>Объект</th>${first.map(e => `<th class="r">${esc(e.n.replace(/\s*\(.*\)/, ''))}${e.pct ? ' ' + PC(e.pct) : ''}</th>`).join('')}<th class="r">Итого</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(uname(r.u))}</b><small>${money(r.net)}</small></td>${r.ex.map(e => `<td class="r nw">${money(e.amt)}</td>`).join('')}<td class="r nw"><b>${money(r.tot)}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">Ориентировочный расчёт от цены по договору. Переоформление титула: 3% при первой покупке недвижимости в Северном Кипре (льгота один раз), иначе 6%. Точные суммы подтверждает юрист покупателя.</p></section></section>`;
+    <p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section></section>`;
 }
 function kpItem(it, i){
   const u = UK[it.key]; if (!u) return '';
@@ -689,7 +689,7 @@ function docsView(){
   return head('Материалы застройщика', 'Презентации, рендеры, планировки, ход стройки и видео на Google Drive Özduran Investments') + `<div class="docs">${(p.docs || []).map(([n, d, g, u]) => `<a class="card dc" href="${u}" target="_blank" rel="noopener"><div class="dc-ph" style="background-image:url(${img(g, 1)})"></div><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="dc-go">${ic(/\/file\//.test(u) ? 'pdf' : 'folder')} Открыть на Google Drive</span></a>`).join('')}
   <a class="card dc" href="${D.company.drive}" target="_blank" rel="noopener"><div class="dc-ph" style="background-image:url(${img('general-from-top', 1)})"></div><h3>Весь диск Boğaz Vista</h3><p>Все папки застройщика: рендеры, планировки, дрон, видео, документы</p><span class="dc-go">${ic('folder')} Открыть Google Drive</span></a></div>
   <section class="card"><h3>Условия оплаты</h3><table class="ut"><thead><tr><th>План</th><th>Условия</th></tr></thead><tbody>${D.plans.map(x => `<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table><p class="muted">Прайс-лист и план рассрочки застройщик на диске не публиковал. Цена и условия — по запросу в Özduran Investments; когда менеджер внесёт цены в админке, они появятся у всех агентов.</p></section>
-  <section class="card"><h3>Дополнительные расходы покупателя</h3><table class="ut"><thead><tr><th>Платёж</th><th>Размер</th><th>Когда</th></tr></thead><tbody>${D.extras.map(e => `<tr><td>${esc(e.n)}</td><td>${e.id === 'title' ? '3% при первой покупке в ТРСК, иначе 6%' : e.pct ? PC(e.pct) + ' от цены' : e.gbp ? 'от ' + money(e.gbp) : esc(e.text)}</td><td>${esc(e.when)}</td></tr>`).join('')}</tbody></table><p class="muted">Ориентировочные ставки Северного Кипра. Точные суммы подтверждает юрист покупателя.</p></section>
+  <section class="card"><h3>Дополнительные расходы покупателя</h3><table class="ut"><thead><tr><th>Платёж</th><th>Размер</th><th>Когда</th></tr></thead><tbody>${D.extras.map(e => `<tr><td>${esc(e.n)}</td><td>${e.id === 'title' ? '4% за первую недвижимость, 5,5% за вторую' : e.pct ? PC(e.pct) + ' от цены' : e.gbp ? 'от ' + money(e.gbp) : esc(e.text)}</td><td>${esc(e.when)}</td></tr>`).join('')}</tbody></table><p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section>
   <section class="card"><h3>${esc(D.company.name)}</h3><div class="contacts">${D.company.phones.map(([ph, l]) => `<a href="https://wa.me/${ph.replace(/\D/g, '')}" target="_blank" rel="noopener">${ic('wa')} ${ph} <small>${esc(l)}</small></a>`).join('')}${D.company.emails.map(e => `<a href="mailto:${e}">${ic('doc')} ${e}</a>`).join('')}<a href="${D.company.site}" target="_blank" rel="noopener" data-notr>${ic('tour')} ${esc(D.company.siteName)}</a><span>${ic('pin')} ${esc(D.company.address)}</span></div></section>`;
 }
 function meView(){
