@@ -2,7 +2,7 @@
 window.CC = {
   updated: '2026-12-20',
   /* Google Apps Script web-app URL (see backend/SETUP.md). */
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbxcDnwY4TolyI10JpN5cCfwwaeN-4iO_4nA4wPfVMl6Lf0eTWI1LXM3WHc42_VYzQDF0g/exec',
   company: {
     name: 'Özduran Investments',
     tag: 'Özduran Investments Ltd · виллы с видом на море и турецким тапу · строительство Peace Construction',
