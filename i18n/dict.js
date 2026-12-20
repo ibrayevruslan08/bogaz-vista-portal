@@ -1759,4 +1759,5 @@ window.CCD = [
 ["Генплан: расположение виллы", "Site plan: location of the villa", "Vaziyet planı: villanın konumu", "Plan osiedla: położenie willi", "Lageplan: Lage der Villa"],
 ["виллы в предложении", "villas in the offer", "teklifteki villalar", "wille w ofercie", "Villen im Angebot"],
 ["расположение виллы", "location of the villa", "villanın konumu", "położenie willi", "Lage der Villa"],
+["Boğaz Vista, Боаз, Искеле", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele", "Boğaz Vista, Boğaz, İskele"],
 ];
