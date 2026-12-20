@@ -229,13 +229,13 @@ async function syncServer(){
   if (ME && ME.token) {
     const r = await api('me', {phone:ME.phone, token:ME.token}, 1);
     if (r && r.ok) {ME = {...ME, ...r.agent, logo:r.agent.logo || ME.logo}; store.set('bv-me', ME); mergeOffers(ME.phone, r.offers); OFFERS = store.get(okey(), []); applyStatus(r.units, r.prices); rerender()}
-    else if (r && (r.error === 'auth' || r.error === 'blocked')) {toast(errText(r), 5000); logout()}
+    else if (r && (r.error === 'auth' || r.error === 'blocked')) {const adm = route().v === 'admin'; if (!adm) toast(errText(r), 5000); logout(adm)}
   } else {
     const r = await api('status', {}, 1); if (r && r.ok) {const a = applyPrices(r.prices || {}), b = applyStatus(r.units); if (a || b) rerender()}
   }
 }
 function rerender(){if (route().v === 'admin') return; const y = scrollY; render(); scrollTo(0, y)}
-function logout(){ME = null; store.del('bv-me'); location.hash = '#/'; render()}
+function logout(stay){ME = null; store.del('bv-me'); if (!stay) location.hash = '#/'; render()}
 function saveProfile(p){
   ME = {...ME, ...p}; store.set('bv-me', ME);
   const users = store.get('bv-users', {}); if (users[ME.phone]) {users[ME.phone].prof = ME; store.set('bv-users', users)}
